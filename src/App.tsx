@@ -39,6 +39,7 @@ const nav = [
   { id: "notes" as Page, label: "Bloc-notes", icon: BookOpen },
   { id: "games" as Page, label: "Mes jeux", icon: Gamepad2 },
   { id: "music" as Page, label: "Musique", icon: Headphones },
+  { id: "grades" as Page, label: "Notes scolaires", icon: GraduationCap },
   { id: "agenda" as Page, label: "Agenda", icon: CalendarDays }
 ];
 const titles: Record<Page, string> = { home: "Ton espace, à ta façon.", notes: "Ton bloc-notes", games: "Ta collection", music: "Ton univers musical", grades: "Tes notes scolaires", agenda: "Ton agenda" };
