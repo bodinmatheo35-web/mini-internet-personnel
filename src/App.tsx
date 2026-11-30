@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ChangeEvent, type ReactNode } from "react";
 import {
   Activity, Album, ArrowDownRight, ArrowUpRight, CalendarDays, Check,
   ChevronDown, Clock3, Command, Gamepad2, Headphones, LayoutDashboard,
@@ -76,7 +76,7 @@ export default function App() {
     setNotes(prev => prev.map(n => n.id === noteDraft.id ? { ...noteDraft, updated: today } : n));
     setNoteDraft(null);
   }
-  function addGame(e: React.FormEvent) {
+  function addGame(e: FormEvent) {
     e.preventDefault(); if (!gameDraft.title.trim()) return;
     setGames(prev => [{ ...gameDraft, id: Date.now() }, ...prev]); setGameDraft({ title: "", platform: "PC", status: "À faire", rating: 0 }); setShowGameForm(false);
   }
@@ -84,7 +84,7 @@ export default function App() {
     e.preventDefault(); if (!eventDraft.title.trim()) return;
     setEvents(prev => [...prev, { ...eventDraft, id: Date.now() }]); setEventDraft({ title: "", date: today, time: "18:00", category: "Personnel" }); setShowEventForm(false);
   }
-  function importAudio(e: React.ChangeEvent<HTMLInputElement>) {
+  function importAudio(e: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
     const added = files.filter(f => f.type.startsWith("audio/")).map(f => ({ id: Date.now() + Math.random(), title: f.name.replace(/\\.[^.]+$/, ""), artist: "Fichier local", url: URL.createObjectURL(f), fileName: f.name }));
     setTracks(prev => [...prev, ...added]);
@@ -130,7 +130,7 @@ export default function App() {
   </div>;
 }
 
-function Stat({icon,label,value,hint,color}:{icon:React.ReactNode;label:string;value:string;hint:string;color:string}) {
+function Stat({icon,label,value,hint,color}:{icon:ReactNode;label:string;value:string;hint:string;color:string}) {
   return <div className="stat-card"><div className={"stat-icon "+color}>{icon}</div><div><span>{label}</span><strong>{value}</strong><small>{hint}</small></div><ArrowDownRight className="stat-arrow" size={16}/></div>;
 }
 function PanelTitle({title,subtitle,action,onAction}:{title:string;subtitle:string;action:string;onAction:()=>void}) {
