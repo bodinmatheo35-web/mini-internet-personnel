@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ChangeEvent, type ReactNode, type CSSProperties } from "react";
 import {
   Activity, Album, ArrowDownRight, ArrowUpRight, CalendarDays, Check,
   ChevronDown, Clock3, Command, Gamepad2, Headphones, LayoutDashboard,
@@ -12,7 +12,7 @@ type Game = { id: number; title: string; platform: string; status: string; ratin
 type EventItem = { id: number; title: string; date: string; time: string; category: string };
 type Track = { id: number; title: string; artist: string; url: string; fileName: string };
 type Grade = { id: number; subject: string; title: string; score: number; maxScore: number; coefficient: number; date: string };
-type Page = "home" | "notes" | "games" | "music" | "grades" | "agenda";
+type Page = "home" | "notes" | "games" | "music" | "grades" | "agenda" | "settings";
 const today = new Date().toISOString().slice(0, 10);
 const initialNotes: Note[] = [
   { id: 1, title: "Bienvenue sur ton Mini-Web", body: "Ton espace personnel commence ici.\\n\\nTu peux créer tes notes, organiser tes jeux, importer ta musique et planifier tes journées. Tout est pensé pour évoluer avec toi.", tag: "Personnel", updated: today },
@@ -40,9 +40,10 @@ const nav = [
   { id: "games" as Page, label: "Mes jeux", icon: Gamepad2 },
   { id: "music" as Page, label: "Musique", icon: Headphones },
   { id: "grades" as Page, label: "Notes scolaires", icon: GraduationCap },
-  { id: "agenda" as Page, label: "Agenda", icon: CalendarDays }
+  { id: "agenda" as Page, label: "Agenda", icon: CalendarDays },
+  { id: "settings" as Page, label: "Paramètres", icon: Settings2 }
 ];
-const titles: Record<Page, string> = { home: "Ton espace, à ta façon.", notes: "Ton bloc-notes", games: "Ta collection", music: "Ton univers musical", grades: "Tes notes scolaires", agenda: "Ton agenda" };
+const titles: Record<Page, string> = { home: "Ton espace, à ta façon.", notes: "Ton bloc-notes", games: "Ta collection", music: "Ton univers musical", grades: "Tes notes scolaires", agenda: "Ton agenda", settings: "Personnalise ton Mini-Web" };
 const dateLabel = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
 export default function App() {
@@ -52,6 +53,9 @@ export default function App() {
   const [events, setEvents] = useStored<EventItem[]>("mw-events", initialEvents);
   const [grades, setGrades] = useStored<Grade[]>("mw-grades", []);
   const [dark, setDark] = useStored<boolean>("mw-dark", true);
+  const [accent, setAccent] = useStored<string>("mw-accent", "#a58bfa");
+  const [compact, setCompact] = useStored<boolean>("mw-compact", false);
+  const backupInputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [selectedNote, setSelectedNote] = useState<number | null>(1);
   const [noteDraft, setNoteDraft] = useState<Note | null>(null);
@@ -81,6 +85,32 @@ export default function App() {
       ...events.filter(ev => (ev.title + " " + ev.category).toLowerCase().includes(term)).map(ev => ({ id: ev.id, title: ev.title, detail: "Agenda · " + ev.date, page: "agenda" as Page }))
     ].slice(0, 7);
   }, [query, notes, games, grades, events]);
+
+  function downloadBackup() {
+    const backup = { version: 1, exportedAt: new Date().toISOString(), notes, games, events, grades, dark, accent, compact };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a"); link.href = url; link.download = "mini-web-sauvegarde-" + today + ".json"; link.click();
+    URL.revokeObjectURL(url);
+  }
+  async function restoreBackup(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]; if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!data || !Array.isArray(data.notes) || !Array.isArray(data.games) || !Array.isArray(data.events) || !Array.isArray(data.grades)) throw new Error("Format invalide");
+      if (!window.confirm("Restaurer cette sauvegarde ? Les données actuelles de ces modules seront remplacées.")) { e.target.value = ""; return; }
+      setNotes(data.notes); setGames(data.games); setEvents(data.events); setGrades(data.grades);
+      if (typeof data.dark === "boolean") setDark(data.dark);
+      if (typeof data.accent === "string" && /^#[0-9a-f]{6}$/i.test(data.accent)) setAccent(data.accent);
+      if (typeof data.compact === "boolean") setCompact(data.compact);
+      window.alert("Sauvegarde restaurée.");
+    } catch { window.alert("Impossible de lire cette sauvegarde. Vérifie le fichier JSON."); }
+    e.target.value = "";
+  }
+  function resetWorkspace() {
+    if (!window.confirm("Réinitialiser les notes, jeux, événements et évaluations ? Cette action est irréversible sans sauvegarde.")) return;
+    setNotes([]); setGames([]); setEvents([]); setGrades([]);
+  }
 
   function openNewNote() {
     const draft = { id: Date.now(), title: "Nouvelle note", body: "", tag: "Personnel", updated: today };
@@ -120,7 +150,7 @@ export default function App() {
     audioRef.current.src = track.url; audioRef.current.play().then(() => setPlaying(track.id)).catch(() => setPlaying(null)); setAudioName(track.title);
   }
 
-  return <div className={dark ? "app dark" : "app light"}>
+  return <div className={(dark ? "app dark" : "app light") + (compact ? " compact" : "")} style={{ "--accent": accent, "--accent2": accent } as CSSProperties}>
     <aside className={sidebarOpen ? "sidebar" : "sidebar collapsed"}>
       <div className="brand"><div className="brand-mark"><Command size={19}/></div>{sidebarOpen && <div><strong>mini<span>web</span></strong><small>TON ESPACE PERSONNEL</small></div>}<button className="icon-btn sidebar-toggle" onClick={() => setSidebarOpen(!sidebarOpen)} title="Réduire le menu">{sidebarOpen ? <PanelLeftClose size={17}/> : <PanelLeftOpen size={17}/>}</button></div>
       {sidebarOpen && <div className="side-label">ESPACE DE TRAVAIL</div>}
@@ -150,6 +180,17 @@ export default function App() {
         {page === "grades" && <section className="panel module-panel grades-module"><div className="module-toolbar"><div><h2>Carnet de notes</h2><p>Enregistre tes évaluations et suis ta moyenne pondérée.</p></div><button className="primary-btn" onClick={()=>setShowGradeForm(!showGradeForm)}><Plus size={16}/> Ajouter une note</button></div><div className="grade-summary"><div><span>MOYENNE GÉNÉRALE</span><strong>{grades.length ? (grades.reduce((sum,g)=>sum+(g.score/g.maxScore*20)*g.coefficient,0)/grades.reduce((sum,g)=>sum+g.coefficient,0)).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+"/20" : "—"}</strong><small>{grades.length} évaluation(s) enregistrée(s)</small></div><div className="grade-summary-icon"><GraduationCap size={30}/></div></div>{showGradeForm&&<form className="inline-form grade-form" onSubmit={addGrade}><input required placeholder="Matière (ex. Mathématiques)" value={gradeDraft.subject} onChange={e=>setGradeDraft({...gradeDraft,subject:e.target.value})}/><input required placeholder="Évaluation (ex. Contrôle chapitre 2)" value={gradeDraft.title} onChange={e=>setGradeDraft({...gradeDraft,title:e.target.value})}/><label className="grade-field"><span>Note obtenue</span><input required type="number" min="0" step="0.25" value={gradeDraft.score} onChange={e=>setGradeDraft({...gradeDraft,score:e.target.value})}/></label><label className="grade-field"><span>Sur</span><input required type="number" min="0.25" step="0.25" value={gradeDraft.maxScore} onChange={e=>setGradeDraft({...gradeDraft,maxScore:e.target.value})}/></label><label className="grade-field"><span>Coefficient</span><input required type="number" min="0.1" step="0.1" value={gradeDraft.coefficient} onChange={e=>setGradeDraft({...gradeDraft,coefficient:e.target.value})}/></label><input required type="date" value={gradeDraft.date} onChange={e=>setGradeDraft({...gradeDraft,date:e.target.value})}/><button className="primary-btn" type="submit">Enregistrer</button></form>}<div className="grade-list">{grades.map(g=><article className="grade-row" key={g.id}><div className="grade-subject-icon"><BookOpen size={17}/></div><div className="grade-details"><strong>{g.subject}</strong><span>{g.title} · Coef. {g.coefficient} · {new Intl.DateTimeFormat("fr-FR").format(new Date(g.date+"T12:00:00"))}</span></div><strong className="grade-score">{g.score.toLocaleString("fr-FR")}/{g.maxScore.toLocaleString("fr-FR")}</strong><span className="grade-normalized">{(g.score/g.maxScore*20).toLocaleString("fr-FR",{maximumFractionDigits:2})}/20</span><button className="icon-btn danger" title="Supprimer cette note" onClick={()=>setGrades(prev=>prev.filter(x=>x.id!==g.id))}><Trash2 size={15}/></button></article>)}{grades.length===0&&<Empty text="Ton carnet est vide. Ajoute ta première évaluation pour commencer à suivre ta moyenne."/>}</div></section>}
 
         {page === "agenda" && <section className="panel module-panel"><div className="module-toolbar"><div><h2>Ton planning</h2><p>Les moments importants méritent leur place.</p></div><button className="primary-btn" onClick={()=>setShowEventForm(!showEventForm)}><Plus size={16}/> Nouvel événement</button></div>{showEventForm&&<form className="inline-form event-form" onSubmit={addEvent}><input placeholder="Titre de l'événement" value={eventDraft.title} onChange={e=>setEventDraft({...eventDraft,title:e.target.value})}/><input type="date" value={eventDraft.date} onChange={e=>setEventDraft({...eventDraft,date:e.target.value})}/><input type="time" value={eventDraft.time} onChange={e=>setEventDraft({...eventDraft,time:e.target.value})}/><select value={eventDraft.category} onChange={e=>setEventDraft({...eventDraft,category:e.target.value})}><option>Personnel</option><option>Études</option><option>Loisirs</option><option>Travail</option></select><button className="primary-btn" type="submit">Ajouter</button></form>}<div className="agenda-header"><div><span className="eyebrow">AUJOURD'HUI</span><h2>{new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric"}).format(new Date())}</h2></div><div className="agenda-count">{events.length} rendez-vous</div></div><div className="agenda-list">{[...events].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(ev=><div className="agenda-item" key={ev.id}><div className="agenda-time"><strong>{ev.time}</strong><span>{new Intl.DateTimeFormat("fr-FR",{weekday:"short",day:"numeric",month:"short"}).format(new Date(ev.date+"T12:00:00"))}</span></div><div className="agenda-color-bar"/><div className="agenda-event-text"><strong>{ev.title}</strong><span>{ev.category}</span></div><button className="icon-btn danger" onClick={()=>setEvents(prev=>prev.filter(x=>x.id!==ev.id))}><Trash2 size={16}/></button></div>)}{events.length===0&&<Empty text="Aucun événement prévu. Ajoute ton premier rendez-vous !"/>}</div></section>}
+
+        {page === "settings" && <section className="settings-layout">
+          <article className="panel settings-card"><div className="settings-card-heading"><div className="settings-icon"><SlidersHorizontal size={18}/></div><div><h2>Apparence</h2><p>Adapte les couleurs et la présentation à tes goûts.</p></div></div><div className="settings-group"><strong>Couleur principale</strong><div className="accent-options">{[{name:"Lavande",value:"#a58bfa"},{name:"Bleu",value:"#62a8f5"},{name:"Menthe",value:"#58c9a5"},{name:"Corail",value:"#f08b78"},{name:"Rose",value:"#e68bb8"},{name:"Ambre",value:"#e6ad58"}].map(c=><button key={c.value} className={accent===c.value?"accent-swatch selected":"accent-swatch"} style={{background:c.value}} onClick={()=>setAccent(c.value)} title={c.name} aria-label={c.name}/>)}</div></div>
+          <div className="settings-group"><strong>Thème</strong><div className="settings-choice-row"><button className={!dark?"choice-btn selected":"choice-btn"} onClick={()=>setDark(false)}><Sun size={16}/> Clair</button><button className={dark?"choice-btn selected":"choice-btn"} onClick={()=>setDark(true)}><Moon size={16}/> Sombre</button></div></div>
+          <div className="settings-group"><strong>Densité d’affichage</strong><div className="settings-choice-row"><button className={!compact?"choice-btn selected":"choice-btn"} onClick={()=>setCompact(false)}>Confortable</button><button className={compact?"choice-btn selected":"choice-btn"} onClick={()=>setCompact(true)}>Compacte</button></div><small>Le mode compact réduit légèrement les espacements.</small></div></article>
+          <article className="panel settings-card"><div className="settings-card-heading"><div className="settings-icon"><Activity size={18}/></div><div><h2>Données personnelles</h2><p>Garde une copie de ton espace et restaure-la quand tu veux.</p></div></div>
+          <div className="settings-action"><div><strong>Exporter mes données</strong><small>Télécharge notes, jeux, agenda, évaluations et préférences au format JSON.</small></div><button className="primary-btn" onClick={downloadBackup}><ArrowDownRight size={16}/> Exporter</button></div>
+          <div className="settings-action"><div><strong>Importer une sauvegarde</strong><small>Remplace les données actuelles par celles d’un fichier JSON Mini-Web.</small></div><button className="outline-btn" onClick={()=>backupInputRef.current?.click()}><Upload size={15}/> Importer</button><input ref={backupInputRef} type="file" accept="application/json,.json" hidden onChange={restoreBackup}/></div>
+          <div className="settings-action danger-zone"><div><strong>Réinitialiser les données</strong><small>Efface les notes, jeux, événements et évaluations enregistrés dans ce navigateur.</small></div><button className="outline-btn danger" onClick={resetWorkspace}><Trash2 size={15}/> Réinitialiser</button></div>
+          <p className="settings-note"><Check size={14}/> Tes données restent stockées localement dans ce navigateur. L’export est recommandé avant tout changement d’appareil.</p></article>
+        </section>}
 
         <footer className="footer"><span>MON MINI-WEB <b>·</b> FAIT POUR TON QUOTIDIEN</span><span>Données enregistrées sur cet appareil <span className="saved-dot"/></span></footer>
       </div>
