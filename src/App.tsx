@@ -80,7 +80,7 @@ export default function App() {
     e.preventDefault(); if (!gameDraft.title.trim()) return;
     setGames(prev => [{ ...gameDraft, id: Date.now() }, ...prev]); setGameDraft({ title: "", platform: "PC", status: "À faire", rating: 0 }); setShowGameForm(false);
   }
-  function addEvent(e: React.FormEvent) {
+  function addEvent(e: FormEvent) {
     e.preventDefault(); if (!eventDraft.title.trim()) return;
     setEvents(prev => [...prev, { ...eventDraft, id: Date.now() }]); setEventDraft({ title: "", date: today, time: "18:00", category: "Personnel" }); setShowEventForm(false);
   }
@@ -137,6 +137,6 @@ function PanelTitle({title,subtitle,action,onAction}:{title:string;subtitle:stri
   return <div className="panel-title"><div><h3>{title}</h3><p>{subtitle}</p></div><button onClick={onAction}>{action} <ArrowUpRight size={14}/></button></div>;
 }
 function Empty({text}:{text:string}) { return <div className="empty-state"><div><Sparkles size={20}/></div><p>{text}</p></div>; }
-function Quick({icon,title,desc,onClick}:{icon:React.ReactNode;title:string;desc:string;onClick:()=>void}) {
+function Quick({icon,title,desc,onClick}:{icon:ReactNode;title:string;desc:string;onClick:()=>void}) {
   return <button className="quick-card" onClick={onClick}><div>{icon}</div><span><strong>{title}</strong><small>{desc}</small></span><ArrowUpRight size={16}/></button>;
 }
