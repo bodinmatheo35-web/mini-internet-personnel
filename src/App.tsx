@@ -71,6 +71,16 @@ export default function App() {
   const filteredNotes = useMemo(() => notes.filter(n => (n.title + n.body + n.tag).toLowerCase().includes(noteSearch.toLowerCase())), [notes, noteSearch]);
   const upcoming = [...events].sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time)).slice(0, 4);
   const selected = notes.find(n => n.id === selectedNote) ?? null;
+  const globalResults = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term) return [];
+    return [
+      ...notes.filter(n => (n.title + " " + n.body + " " + n.tag).toLowerCase().includes(term)).map(n => ({ id: n.id, title: n.title, detail: "Bloc-notes · " + n.tag, page: "notes" as Page })),
+      ...games.filter(g => (g.title + " " + g.platform + " " + g.status).toLowerCase().includes(term)).map(g => ({ id: g.id, title: g.title, detail: "Jeux · " + g.platform, page: "games" as Page })),
+      ...grades.filter(g => (g.subject + " " + g.title).toLowerCase().includes(term)).map(g => ({ id: g.id, title: g.subject + " — " + g.title, detail: "Notes scolaires · " + g.score + "/" + g.maxScore, page: "grades" as Page })),
+      ...events.filter(ev => (ev.title + " " + ev.category).toLowerCase().includes(term)).map(ev => ({ id: ev.id, title: ev.title, detail: "Agenda · " + ev.date, page: "agenda" as Page }))
+    ].slice(0, 7);
+  }, [query, notes, games, grades, events]);
 
   function openNewNote() {
     const draft = { id: Date.now(), title: "Nouvelle note", body: "", tag: "Personnel", updated: today };
@@ -119,7 +129,7 @@ export default function App() {
     </aside>
 
     <main className="main">
-      <header className="topbar"><div className="crumb"><span>Mon Mini-Web</span><span className="slash">/</span><strong>{nav.find(n => n.id === page)?.label}</strong></div><div className="top-actions"><div className="search-global"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Rechercher..." /><kbd>⌘ K</kbd></div><button className="icon-btn theme-btn" onClick={() => setDark(!dark)} title="Changer de thème">{dark ? <Sun size={18}/> : <Moon size={18}/>}</button><div className="avatar small-avatar">M</div></div></header>
+      <header className="topbar"><div className="crumb"><span>Mon Mini-Web</span><span className="slash">/</span><strong>{nav.find(n => n.id === page)?.label}</strong></div><div className="top-actions"><div className="search-global"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Rechercher partout..." /><kbd>⌘ K</kbd>{query.trim() && <div className="global-results">{globalResults.length ? globalResults.map(result => <button key={result.page + result.id} onClick={() => { if (result.page === "notes") setSelectedNote(result.id); setPage(result.page); setQuery(""); }}><strong>{result.title}</strong><span>{result.detail}</span></button>) : <p>Aucun résultat trouvé.</p>}</div>}</div><button className="icon-btn theme-btn" onClick={() => setDark(!dark)} title="Changer de thème">{dark ? <Sun size={18}/> : <Moon size={18}/>}</button><div className="avatar small-avatar">M</div></div></header>
       <div className="page-content">
         <div className="page-heading"><div><div className="eyebrow"><span className="live-dot"/>{dateLabel}</div><h1>{titles[page]}</h1><p>{page === "home" ? "Retrouve tes projets, tes idées et tes activités au même endroit." : page === "notes" ? "Capture tes idées avant qu'elles ne s'envolent." : page === "games" ? "Garde une trace de tes aventures et de tes prochains jeux." : page === "music" ? "Ta bibliothèque musicale, réunie ici." : page === "grades" ? "Suis tes évaluations et ta moyenne au même endroit." : "Ne perds plus le fil de tes journées."}</p></div>{page === "home" && <button className="primary-btn" onClick={openNewNote}><Plus size={17}/> Nouvelle note</button>}</div>
 
