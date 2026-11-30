@@ -1,0 +1,24 @@
+# Feuille de route
+
+## Itération 0.1 — socle utilisable
+- [x] Navigation et tableau de bord responsive
+- [x] Notes : créer, modifier, supprimer, rechercher
+- [x] Jeux : ajouter, lister, supprimer, statut et plateforme
+- [x] Musique : importer et lire des fichiers audio locaux
+- [x] Agenda : créer, lister et supprimer des événements
+- [x] Thème clair/sombre
+- [x] Persistance locale dans le navigateur
+
+## Itération 0.2 — données et personnalisation
+- [ ] API backend et base PostgreSQL
+- [ ] Comptes et authentification GitHub OAuth
+- [ ] Synchronisation entre appareils
+- [ ] Export et import des données
+- [ ] Paramètres de widgets et réorganisation du tableau de bord
+
+## Itération 0.3 — modules avancés
+- [ ] Calendrier mensuel / hebdomadaire
+- [ ] Métadonnées et jaquettes de jeux via une API autorisée
+- [ ] Playlists et métadonnées musicales
+- [ ] Recherche globale dans tous les modules
+- [ ] Tests automatisés et pipeline CI
