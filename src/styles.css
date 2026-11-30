@@ -16,3 +16,13 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.s
 /* Carnet de notes scolaires */
 .grade-summary{display:flex;align-items:center;justify-content:space-between;padding:24px 28px;margin:22px 0;border:1px solid var(--border);border-radius:18px;background:var(--surface-soft)}
 .grade-summary>div:first-child{display:grid;gap:6px}.grade-summary span{font-size:10px;font-weight:800;letter-spacing:1.2px;color:var(--muted)}.grade-summary strong{font-size:34px;letter-spacing:-1px}.grade-summary small{font-size:12px;color:var(--muted)}.grade-summary-icon,.grade-subject-icon{display:grid;place-items:center;border-radius:14px;background:var(--accent-soft);color:var(--accent)}.grade-summary-icon{width:58px;height:58px}.grade-form{align-items:end;flex-wrap:wrap}.grade-field{display:grid;gap:6px;min-width:100px;color:var(--muted);font-size:11px}.grade-field input{min-width:90px}.grade-list{display:grid;gap:8px;margin-top:18px}.grade-row{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}.grade-subject-icon{width:40px;height:40px;flex:none}.grade-details{display:grid;gap:4px;flex:1;min-width:0}.grade-details strong{font-size:13px}.grade-details span,.grade-normalized{font-size:11px;color:var(--muted)}.grade-score{font-size:14px;white-space:nowrap}.grade-normalized{min-width:54px;text-align:right}.grade-row .icon-btn{flex:none}@media(max-width:700px){.grade-row{gap:9px;padding:10px}.grade-details span{max-width:145px}.grade-normalized{display:none}.grade-form>*{width:100%}}
+
+
+/* Recherche transversale */
+.search-global{position:relative}
+.global-results{position:absolute;top:calc(100% + 12px);right:0;z-index:30;width:min(360px,calc(100vw - 48px));max-height:360px;overflow:auto;padding:7px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:0 16px 40px rgba(0,0,0,.2)}
+.global-results button{display:grid;width:100%;gap:4px;padding:11px 12px;text-align:left;border:0;border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+.global-results button:hover{background:var(--surface-soft)}
+.global-results button strong{font-size:12px;font-weight:700}
+.global-results button span,.global-results p{font-size:11px;color:var(--muted)}
+.global-results p{margin:8px 10px}
