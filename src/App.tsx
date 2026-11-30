@@ -1,0 +1,142 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Activity, Album, ArrowDownRight, ArrowUpRight, CalendarDays, Check,
+  ChevronDown, Clock3, Command, Gamepad2, Headphones, LayoutDashboard,
+  ListMusic, Menu, Moon, Music2, Plus, Search, Settings2, SlidersHorizontal,
+  Sparkles, Sun, Tag, Trash2, X, BookOpen, Play, Pause, Upload, Pencil,
+  MoreHorizontal, Star, PanelLeftClose, PanelLeftOpen
+} from "lucide-react";
+
+type Note = { id: number; title: string; body: string; tag: string; updated: string };
+type Game = { id: number; title: string; platform: string; status: string; rating: number };
+type EventItem = { id: number; title: string; date: string; time: string; category: string };
+type Track = { id: number; title: string; artist: string; url: string; fileName: string };
+type Page = "home" | "notes" | "games" | "music" | "agenda";
+const today = new Date().toISOString().slice(0, 10);
+const initialNotes: Note[] = [
+  { id: 1, title: "Bienvenue sur ton Mini-Web", body: "Ton espace personnel commence ici.\\n\\nTu peux créer tes notes, organiser tes jeux, importer ta musique et planifier tes journées. Tout est pensé pour évoluer avec toi.", tag: "Personnel", updated: today },
+  { id: 2, title: "Idées à développer", body: "- Personnaliser les widgets\\n- Synchroniser les données\\n- Ajouter des couvertures de jeux", tag: "Projet", updated: today }
+];
+const initialGames: Game[] = [
+  { id: 1, title: "Minecraft", platform: "PC", status: "En cours", rating: 9 },
+  { id: 2, title: "Terraria", platform: "PC", status: "À faire", rating: 10 },
+  { id: 3, title: "Stardew Valley", platform: "PC", status: "Terminé", rating: 9 }
+];
+const initialEvents: EventItem[] = [
+  { id: 1, title: "Organiser la semaine", date: today, time: "17:00", category: "Personnel" }
+];
+function readStore<T>(key: string, fallback: T): T {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) as T : fallback; } catch { return fallback; }
+}
+function useStored<T>(key: string, fallback: T) {
+  const [value, setValue] = useState<T>(() => readStore(key, fallback));
+  useEffect(() => { localStorage.setItem(key, JSON.stringify(value)); }, [key, value]);
+  return [value, setValue] as const;
+}
+const nav = [
+  { id: "home" as Page, label: "Vue d'ensemble", icon: LayoutDashboard },
+  { id: "notes" as Page, label: "Bloc-notes", icon: BookOpen },
+  { id: "games" as Page, label: "Mes jeux", icon: Gamepad2 },
+  { id: "music" as Page, label: "Musique", icon: Headphones },
+  { id: "agenda" as Page, label: "Agenda", icon: CalendarDays }
+];
+const titles: Record<Page, string> = { home: "Ton espace, à ta façon.", notes: "Ton bloc-notes", games: "Ta collection", music: "Ton univers musical", agenda: "Ton agenda" };
+const dateLabel = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+
+export default function App() {
+  const [page, setPage] = useState<Page>("home");
+  const [notes, setNotes] = useStored<Note[]>("mw-notes", initialNotes);
+  const [games, setGames] = useStored<Game[]>("mw-games", initialGames);
+  const [events, setEvents] = useStored<EventItem[]>("mw-events", initialEvents);
+  const [dark, setDark] = useStored<boolean>("mw-dark", true);
+  const [query, setQuery] = useState("");
+  const [selectedNote, setSelectedNote] = useState<number | null>(1);
+  const [noteDraft, setNoteDraft] = useState<Note | null>(null);
+  const [showGameForm, setShowGameForm] = useState(false);
+  const [showEventForm, setShowEventForm] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [tracks, setTracks] = useState<Track[]>([]);
+  const [playing, setPlaying] = useState<number | null>(null);
+  const [audioName, setAudioName] = useState("Aucun titre sélectionné");
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [gameDraft, setGameDraft] = useState({ title: "", platform: "PC", status: "À faire", rating: 0 });
+  const [eventDraft, setEventDraft] = useState({ title: "", date: today, time: "18:00", category: "Personnel" });
+  const [noteSearch, setNoteSearch] = useState("");
+
+  const filteredNotes = useMemo(() => notes.filter(n => (n.title + n.body + n.tag).toLowerCase().includes(noteSearch.toLowerCase())), [notes, noteSearch]);
+  const upcoming = [...events].sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time)).slice(0, 4);
+  const selected = notes.find(n => n.id === selectedNote) ?? null;
+
+  function openNewNote() {
+    const draft = { id: Date.now(), title: "Nouvelle note", body: "", tag: "Personnel", updated: today };
+    setNotes(prev => [draft, ...prev]); setSelectedNote(draft.id); setNoteDraft(draft);
+  }
+  function saveNote() {
+    if (!noteDraft) return;
+    setNotes(prev => prev.map(n => n.id === noteDraft.id ? { ...noteDraft, updated: today } : n));
+    setNoteDraft(null);
+  }
+  function addGame(e: React.FormEvent) {
+    e.preventDefault(); if (!gameDraft.title.trim()) return;
+    setGames(prev => [{ ...gameDraft, id: Date.now() }, ...prev]); setGameDraft({ title: "", platform: "PC", status: "À faire", rating: 0 }); setShowGameForm(false);
+  }
+  function addEvent(e: React.FormEvent) {
+    e.preventDefault(); if (!eventDraft.title.trim()) return;
+    setEvents(prev => [...prev, { ...eventDraft, id: Date.now() }]); setEventDraft({ title: "", date: today, time: "18:00", category: "Personnel" }); setShowEventForm(false);
+  }
+  function importAudio(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    const added = files.filter(f => f.type.startsWith("audio/")).map(f => ({ id: Date.now() + Math.random(), title: f.name.replace(/\\.[^.]+$/, ""), artist: "Fichier local", url: URL.createObjectURL(f), fileName: f.name }));
+    setTracks(prev => [...prev, ...added]);
+  }
+  function playTrack(track: Track) {
+    if (!audioRef.current) return;
+    if (playing === track.id) { audioRef.current.pause(); setPlaying(null); return; }
+    audioRef.current.src = track.url; audioRef.current.play().then(() => setPlaying(track.id)).catch(() => setPlaying(null)); setAudioName(track.title);
+  }
+
+  return <div className={dark ? "app dark" : "app light"}>
+    <aside className={sidebarOpen ? "sidebar" : "sidebar collapsed"}>
+      <div className="brand"><div className="brand-mark"><Command size={19}/></div>{sidebarOpen && <div><strong>mini<span>web</span></strong><small>TON ESPACE PERSONNEL</small></div>}<button className="icon-btn sidebar-toggle" onClick={() => setSidebarOpen(!sidebarOpen)} title="Réduire le menu">{sidebarOpen ? <PanelLeftClose size={17}/> : <PanelLeftOpen size={17}/>}</button></div>
+      {sidebarOpen && <div className="side-label">ESPACE DE TRAVAIL</div>}
+      <nav className="nav-list">{nav.map(item => <button key={item.id} className={page === item.id ? "nav-item active" : "nav-item"} onClick={() => setPage(item.id)} title={item.label}><item.icon size={18}/>{sidebarOpen && <span>{item.label}</span>}{sidebarOpen && item.id === "notes" && <em>{notes.length}</em>}</button>)}</nav>
+      {sidebarOpen && <div className="sidebar-bottom"><div className="storage-card"><div className="storage-icon"><Sparkles size={16}/></div><strong>Ton mini-univers</strong><p>Un seul endroit pour tout retrouver.</p><div className="storage-line"><span/></div><small>Version de démarrage · 0.1</small></div><button className="profile"><div className="avatar">M</div><div><strong>Mon espace</strong><small>Personnel</small></div><MoreHorizontal size={17}/></button></div>}
+    </aside>
+
+    <main className="main">
+      <header className="topbar"><div className="crumb"><span>Mon Mini-Web</span><span className="slash">/</span><strong>{nav.find(n => n.id === page)?.label}</strong></div><div className="top-actions"><div className="search-global"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Rechercher..." /><kbd>⌘ K</kbd></div><button className="icon-btn theme-btn" onClick={() => setDark(!dark)} title="Changer de thème">{dark ? <Sun size={18}/> : <Moon size={18}/>}</button><div className="avatar small-avatar">M</div></div></header>
+      <div className="page-content">
+        <div className="page-heading"><div><div className="eyebrow"><span className="live-dot"/>{dateLabel}</div><h1>{titles[page]}</h1><p>{page === "home" ? "Retrouve tes projets, tes idées et tes activités au même endroit." : page === "notes" ? "Capture tes idées avant qu'elles ne s'envolent." : page === "games" ? "Garde une trace de tes aventures et de tes prochains jeux." : page === "music" ? "Ta bibliothèque musicale, réunie ici." : "Ne perds plus le fil de tes journées."}</p></div>{page === "home" && <button className="primary-btn" onClick={openNewNote}><Plus size={17}/> Nouvelle note</button>}</div>
+
+        {page === "home" && <div className="dashboard">
+          <section className="welcome-card"><div className="welcome-copy"><div className="welcome-tag"><Sparkles size={13}/> TON TABLEAU DE BORD</div><h2>Bienvenue dans<br/><span>ton petit coin d'Internet.</span></h2><p>Tout ce qui compte pour toi, organisé simplement.</p><button className="welcome-button" onClick={() => setPage("notes")}>Explorer mon espace <ArrowUpRight size={16}/></button></div><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="planet"><Command size={48}/></div><div className="float-card float-note"><BookOpen size={17}/><span>Idées</span></div><div className="float-card float-game"><Gamepad2 size={18}/><span>Play</span></div><div className="float-card float-music"><Music2 size={17}/><span>Music</span></div></div></section>
+          <div className="stats-grid"><Stat icon={<BookOpen/>} label="Notes" value={notes.length.toString()} hint="dans ton espace" color="violet"/><Stat icon={<Gamepad2/>} label="Jeux" value={games.length.toString()} hint="dans ta collection" color="orange"/><Stat icon={<ListMusic/>} label="Morceaux" value={tracks.length.toString()} hint="importés localement" color="green"/><Stat icon={<CalendarDays/>} label="Événements" value={events.length.toString()} hint="dans ton agenda" color="blue"/></div>
+          <div className="dashboard-columns"><section className="panel recent-panel"><PanelTitle title="Notes récentes" subtitle="Tes dernières idées" action="Voir tout" onAction={() => setPage("notes")}/>{notes.slice(0,3).map(n => <button className="recent-note" key={n.id} onClick={() => {setSelectedNote(n.id);setPage("notes");}}><div className="note-symbol"><BookOpen size={17}/></div><div className="recent-note-text"><strong>{n.title}</strong><span>{n.body.replace(/\\n/g," ").slice(0,65) || "Note vide"}</span></div><small>{n.updated}</small><ArrowUpRight size={15}/></button>)}{notes.length === 0 && <Empty text="Aucune note pour le moment."/>}</section>
+          <section className="panel agenda-panel"><PanelTitle title="À venir" subtitle="Les prochains rendez-vous" action="Ouvrir l'agenda" onAction={() => setPage("agenda")}/>{upcoming.map(ev => <div className="event-row" key={ev.id}><div className="event-date"><strong>{new Date(ev.date+"T12:00:00").getDate()}</strong><span>{new Intl.DateTimeFormat("fr-FR",{month:"short"}).format(new Date(ev.date+"T12:00:00"))}</span></div><div className="event-info"><strong>{ev.title}</strong><span><Clock3 size={12}/>{ev.time} · {ev.category}</span></div></div>)}{upcoming.length === 0 && <Empty text="Ton agenda est libre. Profites-en !"/>}</section></div>
+          <div className="quick-grid"><Quick icon={<Gamepad2/>} title="Ajouter un jeu" desc="Compléter ta collection" onClick={() => {setPage("games");setShowGameForm(true);}}/><Quick icon={<Music2/>} title="Importer de la musique" desc="Écouter tes fichiers audio" onClick={() => setPage("music")}/><Quick icon={<CalendarDays/>} title="Planifier un moment" desc="Ajouter un événement" onClick={() => {setPage("agenda");setShowEventForm(true);}}/></div>
+        </div>}
+
+        {page === "notes" && <div className="notes-layout"><section className="panel notes-list"><div className="list-toolbar"><div className="field-search"><Search size={15}/><input value={noteSearch} onChange={e=>setNoteSearch(e.target.value)} placeholder="Chercher une note"/></div><button className="square-add" onClick={openNewNote}><Plus size={18}/></button></div><div className="notes-items">{filteredNotes.map(n=><button key={n.id} className={selectedNote===n.id?"note-list-item selected":"note-list-item"} onClick={()=>{setSelectedNote(n.id);setNoteDraft(null);}}><div className="note-item-top"><span className="tag">{n.tag}</span><small>{n.updated}</small></div><strong>{n.title}</strong><p>{n.body.slice(0,78) || "Note vide"}</p></button>)}{filteredNotes.length===0&&<Empty text="Aucune note trouvée."/>}</div></section><section className="panel editor-panel">{selected ? <><div className="editor-toolbar"><span><span className="saved-dot"/>{noteDraft ? "Modifications en cours" : "Enregistré localement"}</span><div><button className="icon-btn" onClick={()=>setNoteDraft({...selected})} title="Modifier"><Pencil size={16}/></button><button className="icon-btn danger" onClick={()=>{setNotes(prev=>prev.filter(n=>n.id!==selected.id));setSelectedNote(notes.find(n=>n.id!==selected.id)?.id??null);setNoteDraft(null);}} title="Supprimer"><Trash2 size={16}/></button></div></div>{noteDraft ? <div className="editor-fields"><input className="title-input" value={noteDraft.title} onChange={e=>setNoteDraft({...noteDraft,title:e.target.value})}/><input className="tag-input" value={noteDraft.tag} onChange={e=>setNoteDraft({...noteDraft,tag:e.target.value})} placeholder="Catégorie"/><textarea value={noteDraft.body} onChange={e=>setNoteDraft({...noteDraft,body:e.target.value})} placeholder="Écris librement..."/><button className="primary-btn" onClick={saveNote}><Check size={16}/> Enregistrer</button></div> : <div className="note-preview"><span className="tag">{selected.tag}</span><h2>{selected.title}</h2><p className="preview-date">Modifié le {selected.updated}</p><div className="preview-body">{selected.body || "Cette note est vide. Clique sur le crayon pour la modifier."}</div><button className="outline-btn" onClick={()=>setNoteDraft({...selected})}><Pencil size={15}/> Modifier la note</button></div>}</> : <Empty text="Sélectionne une note ou crée-en une nouvelle."/>}</section></div>}
+
+        {page === "games" && <section className="panel module-panel"><div className="module-toolbar"><div><h2>Bibliothèque de jeux</h2><p>{games.length} jeu(x) enregistré(s)</p></div><button className="primary-btn" onClick={()=>setShowGameForm(!showGameForm)}><Plus size={16}/> Ajouter un jeu</button></div>{showGameForm&&<form className="inline-form" onSubmit={addGame}><input autoFocus placeholder="Nom du jeu" value={gameDraft.title} onChange={e=>setGameDraft({...gameDraft,title:e.target.value})}/><select value={gameDraft.platform} onChange={e=>setGameDraft({...gameDraft,platform:e.target.value})}><option>PC</option><option>PlayStation</option><option>Xbox</option><option>Nintendo Switch</option><option>Mobile</option><option>Autre</option></select><select value={gameDraft.status} onChange={e=>setGameDraft({...gameDraft,status:e.target.value})}><option>À faire</option><option>En cours</option><option>Terminé</option><option>En pause</option></select><button className="primary-btn" type="submit">Ajouter</button><button className="icon-btn" type="button" onClick={()=>setShowGameForm(false)}><X size={17}/></button></form>}<div className="game-grid">{games.map(g=><article className="game-card" key={g.id}><div className="game-cover"><Gamepad2 size={34}/><span>{g.platform}</span></div><div className="game-card-body"><div className="game-title-row"><strong>{g.title}</strong><button className="icon-btn danger" onClick={()=>setGames(prev=>prev.filter(x=>x.id!==g.id))}><Trash2 size={15}/></button></div><div className="game-meta"><span className={"status "+(g.status==="Terminé"?"done":g.status==="En cours"?"progress":"todo")}>{g.status}</span><span className="rating"><Star size={13} fill="currentColor"/>{g.rating ? g.rating+"/10" : "À noter"}</span></div></div></article>)}{games.length===0&&<Empty text="Ta collection n'attend que son premier jeu."/>}</div></section>}
+
+        {page === "music" && <section className="panel module-panel music-module"><div className="module-toolbar"><div><h2>Bibliothèque musicale</h2><p>Les fichiers restent sur ton appareil et ne sont pas envoyés sur un serveur.</p></div><label className="primary-btn upload-btn"><Upload size={16}/> Importer des fichiers<input type="file" accept="audio/*" multiple onChange={importAudio}/></label></div><div className="music-hero"><div className="vinyl"><div/></div><div><span className="eyebrow">TON ESPACE SONORE</span><h2>À toi de choisir<br/>la bande-son.</h2><p>Importe tes fichiers audio pour les écouter ici.</p></div></div><div className="track-heading"><h3>Tous les morceaux</h3><span>{tracks.length} titre(s)</span></div>{tracks.length===0?<Empty text="Aucun morceau pour l'instant. Importe des fichiers MP3, WAV ou autres formats audio."/>:<div className="track-list">{tracks.map((t,i)=><div className="track-row" key={t.id}><span className="track-number">{String(i+1).padStart(2,"0")}</span><div className="track-art"><Music2 size={17}/></div><div className="track-details"><strong>{t.title}</strong><span>{t.artist}</span></div><button className="play-btn" onClick={()=>playTrack(t)}>{playing===t.id?<Pause size={16}/>:<Play size={16}/>}</button><button className="icon-btn danger" onClick={()=>{if(playing===t.id){audioRef.current?.pause();setPlaying(null);}setTracks(prev=>prev.filter(x=>x.id!==t.id));URL.revokeObjectURL(t.url);}}><Trash2 size={15}/></button></div>)}</div>}<audio ref={audioRef} onEnded={()=>setPlaying(null)} onPause={()=>setPlaying(null)} controls className="audio-player" /></section>}
+
+        {page === "agenda" && <section className="panel module-panel"><div className="module-toolbar"><div><h2>Ton planning</h2><p>Les moments importants méritent leur place.</p></div><button className="primary-btn" onClick={()=>setShowEventForm(!showEventForm)}><Plus size={16}/> Nouvel événement</button></div>{showEventForm&&<form className="inline-form event-form" onSubmit={addEvent}><input placeholder="Titre de l'événement" value={eventDraft.title} onChange={e=>setEventDraft({...eventDraft,title:e.target.value})}/><input type="date" value={eventDraft.date} onChange={e=>setEventDraft({...eventDraft,date:e.target.value})}/><input type="time" value={eventDraft.time} onChange={e=>setEventDraft({...eventDraft,time:e.target.value})}/><select value={eventDraft.category} onChange={e=>setEventDraft({...eventDraft,category:e.target.value})}><option>Personnel</option><option>Études</option><option>Loisirs</option><option>Travail</option></select><button className="primary-btn" type="submit">Ajouter</button></form>}<div className="agenda-header"><div><span className="eyebrow">AUJOURD'HUI</span><h2>{new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric"}).format(new Date())}</h2></div><div className="agenda-count">{events.length} rendez-vous</div></div><div className="agenda-list">{[...events].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(ev=><div className="agenda-item" key={ev.id}><div className="agenda-time"><strong>{ev.time}</strong><span>{new Intl.DateTimeFormat("fr-FR",{weekday:"short",day:"numeric",month:"short"}).format(new Date(ev.date+"T12:00:00"))}</span></div><div className="agenda-color-bar"/><div className="agenda-event-text"><strong>{ev.title}</strong><span>{ev.category}</span></div><button className="icon-btn danger" onClick={()=>setEvents(prev=>prev.filter(x=>x.id!==ev.id))}><Trash2 size={16}/></button></div>)}{events.length===0&&<Empty text="Aucun événement prévu. Ajoute ton premier rendez-vous !"/>}</div></section>}
+
+        <footer className="footer"><span>MON MINI-WEB <b>·</b> FAIT POUR TON QUOTIDIEN</span><span>Données enregistrées sur cet appareil <span className="saved-dot"/></span></footer>
+      </div>
+    </main>
+  </div>;
+}
+
+function Stat({icon,label,value,hint,color}:{icon:React.ReactNode;label:string;value:string;hint:string;color:string}) {
+  return <div className="stat-card"><div className={"stat-icon "+color}>{icon}</div><div><span>{label}</span><strong>{value}</strong><small>{hint}</small></div><ArrowDownRight className="stat-arrow" size={16}/></div>;
+}
+function PanelTitle({title,subtitle,action,onAction}:{title:string;subtitle:string;action:string;onAction:()=>void}) {
+  return <div className="panel-title"><div><h3>{title}</h3><p>{subtitle}</p></div><button onClick={onAction}>{action} <ArrowUpRight size={14}/></button></div>;
+}
+function Empty({text}:{text:string}) { return <div className="empty-state"><div><Sparkles size={20}/></div><p>{text}</p></div>; }
+function Quick({icon,title,desc,onClick}:{icon:React.ReactNode;title:string;desc:string;onClick:()=>void}) {
+  return <button className="quick-card" onClick={onClick}><div>{icon}</div><span><strong>{title}</strong><small>{desc}</small></span><ArrowUpRight size={16}/></button>;
+}
