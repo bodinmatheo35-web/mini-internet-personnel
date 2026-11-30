@@ -14,7 +14,8 @@
 - [ ] API backend et base PostgreSQL
 - [ ] Comptes et authentification GitHub OAuth
 - [ ] Synchronisation entre appareils
-- [ ] Export et import des données
+- [x] Export et import des données (JSON)
+- [x] Paramètres de base : thème, couleur d'accent et densité d'affichage
 - [ ] Paramètres de widgets et réorganisation du tableau de bord
 
 ## Itération 0.3 — modules avancés
@@ -22,4 +23,5 @@
 - [ ] Métadonnées et jaquettes de jeux via une API autorisée
 - [ ] Playlists et métadonnées musicales
 - [x] Recherche globale dans les notes, jeux, évaluations et événements
-- [ ] Tests automatisés et pipeline CI
+- [x] Pipeline CI avec compilation TypeScript et Vite
+- [ ] Tests automatisés des modules
