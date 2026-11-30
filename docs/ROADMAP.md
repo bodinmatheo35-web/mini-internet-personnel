@@ -21,5 +21,5 @@
 - [ ] Calendrier mensuel / hebdomadaire
 - [ ] Métadonnées et jaquettes de jeux via une API autorisée
 - [ ] Playlists et métadonnées musicales
-- [ ] Recherche globale dans tous les modules
+- [x] Recherche globale dans les notes, jeux, évaluations et événements
 - [ ] Tests automatisés et pipeline CI
