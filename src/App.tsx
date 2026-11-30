@@ -55,7 +55,8 @@ export default function App() {
   const [selectedNote, setSelectedNote] = useState<number | null>(1);
   const [noteDraft, setNoteDraft] = useState<Note | null>(null);
   const [showGameForm, setShowGameForm] = useState(false);
-  const [showEventForm, setShowEventForm] = useState(false);\n  const [showGradeForm, setShowGradeForm] = useState(false);
+  const [showEventForm, setShowEventForm] = useState(false);
+  const [showGradeForm, setShowGradeForm] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [tracks, setTracks] = useState<Track[]>([]);
   const [playing, setPlaying] = useState<number | null>(null);
