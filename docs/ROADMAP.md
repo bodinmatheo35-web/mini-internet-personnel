@@ -6,6 +6,7 @@
 - [x] Jeux : ajouter, lister, supprimer, statut et plateforme
 - [x] Musique : importer et lire des fichiers audio locaux
 - [x] Agenda : créer, lister et supprimer des événements
+- [x] Notes scolaires : évaluations, coefficients et moyenne pondérée
 - [x] Thème clair/sombre
 - [x] Persistance locale dans le navigateur
 
