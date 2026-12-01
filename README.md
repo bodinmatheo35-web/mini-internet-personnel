@@ -32,11 +32,17 @@ Une fois installée, l'application s'ouvre dans sa propre fenêtre, avec une nav
 ## Données, confidentialité et synchronisation
 
 - Les notes, jeux, événements, évaluations et préférences restent stockés dans le navigateur de chaque appareil.
-- Les données existantes ne sont pas déplacées ni effacées par l'activation PWA.
+- Les données existantes ne sont pas déplacées ni effacées par l'activation PWA. La migration vers Supabase est volontaire et télécharge une sauvegarde JSON avant de remplacer les données locales.
 - La PWA seule ne synchronise pas les appareils : chaque navigateur conserve son propre stockage local.
 - Les fichiers audio importés restent locaux et doivent être réimportés après rechargement ; ils ne sont pas inclus dans la sauvegarde JSON.
 - La synchronisation multi-appareils nécessitera une API serveur, une base de données, une authentification sécurisée et une migration/import contrôlée des données locales.
 - Le dépôt GitHub est public pour le moment : n'y ajoute aucun renseignement personnel ou fichier privé. Il faudra sécuriser l'accès avant d'y connecter des données personnelles.
+
+## Synchronisation Supabase (préparation du code)
+
+Le dépôt contient le client Supabase, la connexion GitHub OAuth, une migration SQL avec RLS par utilisateur et une sauvegarde cloud avec contrôle de version. Pour activer cette fonction, suis [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md), crée un projet Supabase, exécute la migration, configure le fournisseur GitHub et renseigne les variables d’environnement dans le déploiement. Aucun secret OAuth ou clé service-role ne doit être ajouté au dépôt.
+
+La première synchronisation est volontaire : si le cloud est vide, tu peux y envoyer les données locales ; si une sauvegarde existe, tu choisis explicitement quelle copie conserver. Un conflit entre appareils suspend l’auto-synchronisation au lieu d’écraser une version.
 
 ## Architecture et technologies
 
