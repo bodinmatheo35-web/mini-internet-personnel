@@ -31,8 +31,8 @@ create policy "Users can update their own workspace"
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
 
+revoke all on table public.user_workspaces from anon, authenticated;
 grant select, insert, update on table public.user_workspaces to authenticated;
-revoke all on table public.user_workspaces from anon;
 
 -- Optimistic versioned write. SECURITY INVOKER keeps RLS active for every
 -- read/insert/update performed by this RPC.
