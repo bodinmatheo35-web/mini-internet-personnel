@@ -38,7 +38,7 @@ Dans Project Settings > API, utiliser la clé publishable (ou anon legacy). Ne j
 
 La migration a déjà été exécutée sur le projet connecté. Pour recréer la structure dans un autre environnement, utiliser :
 
-`supabase/migrations/20261201000100_create_user_workspaces.sql`
+`supabase/migrations/20261201195629_create_user_workspaces.sql`
 
 La table active RLS. Les rôles anonymes n'ont aucun droit sur la table ni sur la fonction RPC. Les utilisateurs authentifiés peuvent lire, créer et modifier uniquement leur propre ligne ; aucune suppression directe n'est accordée.
 
