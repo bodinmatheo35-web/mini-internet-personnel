@@ -27,7 +27,7 @@ create or replace function public.save_my_workspace(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   current_row public.user_workspaces%rowtype;
