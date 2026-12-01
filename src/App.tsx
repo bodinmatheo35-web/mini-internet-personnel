@@ -6,7 +6,7 @@ import {
   ListMusic, Menu, Moon, Music2, Plus, Search, Settings2, SlidersHorizontal,
   Sparkles, Sun, Tag, Trash2, X, BookOpen, Play, Pause, Upload, Pencil,
   MoreHorizontal, Star, PanelLeftClose, PanelLeftOpen, GraduationCap,
-  GripVertical, Eye, EyeOff, ChevronUp, ChevronDown
+  GripVertical, Eye, EyeOff, ChevronUp
 } from "lucide-react";
 
 type Note = { id: number; title: string; body: string; tag: string; updated: string };
