@@ -13,7 +13,7 @@ Ouvrir ensuite l'adresse affichée par Vite (par défaut http://localhost:5173).
 
 ## Fonctionnalités disponibles
 
-- Tableau de bord et navigation responsive.
+- Tableau de bord personnalisable : widgets déplaçables, masquables et réordonnables depuis les paramètres.
 - Notes personnelles : création, modification, suppression et recherche.
 - Bibliothèque de jeux : plateforme, statut et note personnelle.
 - Musique : import et lecture de fichiers audio locaux.
@@ -21,7 +21,7 @@ Ouvrir ensuite l'adresse affichée par Vite (par défaut http://localhost:5173).
 - Agenda : création et suppression d'événements, avec vues mensuelle, hebdomadaire et journalière.
 - Recherche globale dans les notes, jeux, évaluations et événements.
 - Apparence : thème clair/sombre, six couleurs d'accent et densité d'affichage.
-- Sauvegarde et restauration des données au format JSON.
+- Sauvegarde et restauration des données et de la disposition du tableau de bord au format JSON.
 
 ## Données et limites actuelles
 
