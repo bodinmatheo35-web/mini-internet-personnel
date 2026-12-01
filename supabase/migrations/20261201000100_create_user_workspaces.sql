@@ -26,7 +26,7 @@ create or replace function public.save_my_workspace(
 )
 returns jsonb
 language plpgsql
-security invoker
+security definer
 set search_path = public, pg_temp
 as $$
 declare
