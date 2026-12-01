@@ -136,7 +136,7 @@ export default function CloudSyncPanel({ data, onApply, onBackup }: Props) {
 
   const saveSnapshot = async (expectedVersion: number, snapshot: CloudWorkspace) => {
     if (!supabase) return false;
-    const { data: result, error: saveError } = await supabase.rpc("save_my_workspace", {
+    const { data: result, error: saveError } = await client.rpc("save_my_workspace", {
       p_data: snapshot,
       p_expected_version: expectedVersion
     });
@@ -216,7 +216,8 @@ export default function CloudSyncPanel({ data, onApply, onBackup }: Props) {
   };
 
   useEffect(() => {
-    if (!supabase || !session || !syncEnabled || version === null || mode !== "ready") return;
+    const client = supabase;
+    if (!client || !session || !syncEnabled || version === null || mode !== "ready") return;
     if (payload === lastSyncedPayload.current) return;
     const timer = window.setTimeout(async () => {
       setMessage("Synchronisation…");
