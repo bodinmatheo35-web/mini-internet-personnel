@@ -19,11 +19,16 @@
 - [ ] Tests sur plusieurs tailles d'écran et navigateurs
 
 ## Itération 0.3 — synchronisation sécurisée
-- [ ] API backend et base PostgreSQL
-- [ ] Authentification et gestion de session sécurisées côté serveur
-- [ ] Modèle de données par utilisateur (notes, jeux, événements, évaluations, préférences)
-- [ ] Import initial des données locales avec aperçu et confirmation
-- [ ] Synchronisation multi-appareils avec gestion des conflits
+- [x] Intégration cliente Supabase et schéma PostgreSQL versionné (à configurer dans le projet Supabase)
+- [x] Connexion GitHub OAuth côté application (activation du fournisseur à configurer)
+- [x] RLS par utilisateur et sauvegarde avec contrôle de version
+- [x] Parcours de migration explicite avec sauvegarde JSON avant remplacement
+- [ ] Création/configuration du projet Supabase et activation GitHub OAuth
+- [ ] API backend complémentaire si nécessaire
+- [x] Authentification et gestion de session via Supabase Auth
+- [x] Modèle de données JSONB privé par utilisateur (notes, jeux, événements, évaluations, préférences)
+- [x] Import initial explicite des données locales avec sauvegarde avant remplacement
+- [x] Synchronisation automatique avec contrôle de version et détection de conflits (résolution manuelle)
 - [ ] Sauvegardes automatiques et export de récupération
 
 ## Itération 0.4 — modules avancés
@@ -32,6 +37,13 @@
 - [x] Recherche globale dans les notes, jeux, évaluations et événements
 - [x] Pipeline CI avec compilation TypeScript et Vite
 - [ ] Tests automatisés des modules
+
+## Prochaines étapes techniques
+
+- [ ] Configurer les variables de build sur l’hébergeur et le projet Supabase
+- [ ] Tester le parcours OAuth GitHub réel et les règles RLS sur deux comptes distincts
+- [ ] Tester la synchronisation sur deux navigateurs et la détection de conflits
+- [ ] Ajouter des tests automatisés et des sauvegardes planifiées côté fournisseur
 
 ## Principes de sécurité et de migration
 
