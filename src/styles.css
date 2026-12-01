@@ -78,3 +78,71 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.s
 .dashboard-widget-setting .icon-btn:disabled{opacity:.3;cursor:not-allowed}.dashboard-empty{grid-column:1/-1;min-height:220px;display:grid;place-content:center;justify-items:center;gap:10px;color:var(--muted);font-size:11px}.dashboard-empty>svg{color:var(--accent)}.dashboard-empty strong{color:var(--text);font:600 15px 'Space Grotesk'}
 .dashboard-settings{grid-column:1/-1}
 @media(max-width:720px){.dashboard-custom{grid-template-columns:1fr}.dashboard-widget.widget-welcome,.dashboard-widget.widget-stats,.dashboard-widget.widget-quick{grid-column:1}.dashboard-widget.widget-notes,.dashboard-widget.widget-agenda{grid-column:1}.dashboard-widget-setting{gap:5px}}
+
+
+/* Expérience installable PC + mobile */
+html{min-height:100%;background:#0e1119}
+body{min-height:100%;overscroll-behavior-y:contain}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{touch-action:manipulation}
+@media(max-width:720px){
+  .app{min-height:100dvh;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  .sidebar,.sidebar.collapsed,.sidebar:not(.collapsed){
+    position:fixed;z-index:50;left:0;right:0;bottom:0;top:auto;
+    width:100%;height:calc(62px + env(safe-area-inset-bottom));
+    padding:5px 5px env(safe-area-inset-bottom);margin:0;
+    border-right:0;border-top:1px solid var(--line);
+    background:var(--bg);display:flex;flex-direction:row;align-items:center;
+  }
+  .sidebar .brand,.sidebar .side-label,.sidebar .sidebar-bottom{display:none!important}
+  .sidebar .nav-list{width:100%;display:flex;align-items:center;justify-content:space-around;gap:2px}
+  .sidebar .nav-item,.sidebar.collapsed .nav-item{
+    min-width:0;flex:1;height:48px;padding:5px 1px;border-radius:9px;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+  }
+  .sidebar .nav-item span{display:block!important;font-size:8px;line-height:1.1;white-space:nowrap}
+  .sidebar .nav-item em{display:none!important}
+  .sidebar .nav-item.active{box-shadow:inset 0 -2px var(--accent)}
+  .main{width:100%;min-width:0}
+  .topbar{height:58px;padding:0 12px;gap:8px}
+  .crumb{min-width:0;gap:6px;font-size:10px}
+  .crumb>span:first-child,.crumb .slash{display:none}
+  .crumb strong{white-space:nowrap}
+  .top-actions{gap:7px;min-width:0}
+  .search-global{width:min(43vw,190px);height:34px;padding:0 8px;gap:5px}
+  .search-global input{display:block!important;font-size:10px}
+  .search-global kbd{display:none!important}
+  .small-avatar{display:none}
+  .page-content{padding:21px 12px 22px}
+  .page-heading{margin-bottom:18px}
+  .notes-layout{min-height:0}
+  .notes-list{max-height:210px}
+  .notes-items{max-height:155px}
+  .editor-panel{padding:14px}
+  .note-preview{padding:18px 5px}
+  .note-preview h2{font-size:21px}
+  .editor-fields textarea{min-height:190px}
+  .module-panel{padding:12px}
+  .module-toolbar{gap:9px}
+  .module-toolbar p{max-width:175px}
+  .calendar-toolbar{align-items:flex-start}
+  .month-cell{min-height:62px}
+  .month-weekday{font-size:8px;padding:7px 2px}
+  .grade-summary{padding:17px}
+  .footer{padding-bottom:8px}
+}
+@media(max-width:380px){
+  .sidebar .nav-item span{font-size:7px}
+  .sidebar .nav-list{gap:0}
+  .page-heading h1{font-size:20px}
+  .search-global{width:38vw}
+  .search-global input{font-size:9px}
+}
+@media(display-mode:standalone){
+  .app{min-height:100dvh}
+}
+@media(min-width:721px) and (max-width:1000px){
+  .sidebar{width:190px;padding-left:12px;padding-right:12px}
+  .nav-item{gap:9px;font-size:11px;padding:0 8px}
+  .page-content{padding-left:3%;padding-right:3%}
+}
