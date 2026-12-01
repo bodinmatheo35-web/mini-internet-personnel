@@ -2,14 +2,28 @@
 
 Portail personnel modulaire pour regrouper notes, bibliothèque de jeux vidéo, musique, notes scolaires et agenda.
 
-## Démarrage
+## Tester l'application sur Windows (méthode simple)
+
+1. Installe **Node.js LTS** depuis [nodejs.org](https://nodejs.org/) si ce n'est pas déjà fait.
+2. Télécharge le projet depuis la branche [dev](https://github.com/bodinmatheo35-web/mini-internet-personnel/archive/refs/heads/dev.zip).
+3. Décompresse le fichier ZIP dans un dossier de ton choix.
+4. Double-clique sur **DEMARRER.bat**.
+5. Au premier lancement, le script installe automatiquement les dépendances. Le navigateur s'ouvre ensuite sur Mon Mini-Web.
+
+Pour les lancements suivants, double-clique simplement sur **DEMARRER.bat**. La fenêtre noire doit rester ouverte pendant l'utilisation. Pour arrêter l'application, reviens dans cette fenêtre et appuie sur **Ctrl+C**.
+
+Si Windows indique que Node.js est absent, installe sa version LTS puis relance le fichier.
+
+## Démarrage manuel (Windows, macOS et Linux)
+
+Dans un terminal ouvert à la racine du projet :
 
 ```bash
 npm install
-npm run dev
+npm run start
 ```
 
-Ouvrir ensuite l'adresse affichée par Vite (par défaut http://localhost:5173).
+Ouvrir ensuite http://localhost:5173 si le navigateur ne s'ouvre pas automatiquement.
 
 ## Fonctionnalités disponibles
 
@@ -23,13 +37,13 @@ Ouvrir ensuite l'adresse affichée par Vite (par défaut http://localhost:5173).
 - Apparence : thème clair/sombre, six couleurs d'accent et densité d'affichage.
 - Sauvegarde et restauration des données et de la disposition du tableau de bord au format JSON.
 
-## Données et limites actuelles
+## Avant de commencer à remplir tes données
 
-Cette version est un MVP front-end. Les notes, jeux, événements, évaluations et préférences sont conservés dans le stockage local du navigateur : ils ne sont pas synchronisés entre appareils. Utiliser régulièrement l'export JSON depuis **Paramètres** pour conserver une copie.
-
-Les fichiers audio importés sont lus localement via le navigateur et doivent être réimportés après actualisation de la page. Les fichiers audio ne sont pas inclus dans la sauvegarde JSON.
-
-Il n'y a pas encore de compte utilisateur, d'API serveur ni de base de données.
+- Les notes, jeux, événements, évaluations et préférences sont conservés dans le navigateur de cet ordinateur.
+- Utilise régulièrement l'export JSON depuis **Paramètres** pour conserver une copie de tes données.
+- Les fichiers audio sont lus localement et doivent être réimportés après actualisation ou fermeture de la session ; ils ne sont pas inclus dans la sauvegarde JSON.
+- Cette version de test ne possède pas encore de compte utilisateur, de synchronisation entre appareils, d'API serveur ni de base de données.
+- Le dépôt GitHub est public pour le moment : n'y ajoute aucun renseignement personnel ou fichier privé.
 
 ## Architecture et technologies
 
