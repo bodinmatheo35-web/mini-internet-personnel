@@ -2,52 +2,45 @@
 
 Portail personnel modulaire pour regrouper notes, bibliothèque de jeux vidéo, musique, notes scolaires et agenda.
 
-## Tester l'application sur Windows (méthode simple)
+## Version PC et mobile (application installable)
 
-1. Installe **Node.js LTS** depuis [nodejs.org](https://nodejs.org/) si ce n'est pas déjà fait.
+Mon Mini-Web est préparé comme une **PWA (Progressive Web App)** :
+- sur PC, ouvre son adresse dans Chrome ou Edge puis utilise l'option **Installer Mon Mini-Web** dans le menu du navigateur ;
+- sur Android, ouvre l'adresse dans Chrome puis choisis **Installer l'application** ou **Ajouter à l'écran d'accueil** ;
+- sur iPhone/iPad, ouvre l'adresse dans Safari, touche **Partager**, puis **Sur l'écran d'accueil**.
+
+Une fois installée, l'application s'ouvre dans sa propre fenêtre, avec une navigation adaptée au téléphone. Après un premier chargement réussi, le shell de l'application et ses ressources principales sont mis en cache pour permettre un démarrage hors connexion. Certaines fonctions nécessitant Internet ne seront pas disponibles hors ligne.
+
+**Important :** cette configuration PWA doit être publiée sur un hébergement HTTPS pour être installable. Le dépôt GitHub seul n'est pas encore une adresse d'application publiée.
+
+## Tester l'application sur Windows (méthode de développement)
+
+1. Installe Node.js LTS depuis [nodejs.org](https://nodejs.org/) si tu veux lancer le code source localement.
 2. Télécharge le projet depuis la branche [dev](https://github.com/bodinmatheo35-web/mini-internet-personnel/archive/refs/heads/dev.zip).
-3. Décompresse le fichier ZIP dans un dossier de ton choix.
+3. Décompresse le fichier ZIP.
 4. Double-clique sur **DEMARRER.bat**.
-5. Au premier lancement, le script installe automatiquement les dépendances. Le navigateur s'ouvre ensuite sur Mon Mini-Web.
-
-Pour les lancements suivants, double-clique simplement sur **DEMARRER.bat**. La fenêtre noire doit rester ouverte pendant l'utilisation. Pour arrêter l'application, reviens dans cette fenêtre et appuie sur **Ctrl+C**.
-
-Si Windows indique que Node.js est absent, installe sa version LTS puis relance le fichier.
-
-## Démarrage manuel (Windows, macOS et Linux)
-
-Dans un terminal ouvert à la racine du projet :
-
-```bash
-npm install
-npm run start
-```
-
-Ouvrir ensuite http://localhost:5173 si le navigateur ne s'ouvre pas automatiquement.
 
 ## Fonctionnalités disponibles
 
-- Tableau de bord personnalisable : widgets déplaçables, masquables et réordonnables depuis les paramètres.
-- Notes personnelles : création, modification, suppression et recherche.
-- Bibliothèque de jeux : plateforme, statut et note personnelle.
-- Musique : import et lecture de fichiers audio locaux.
-- Carnet scolaire : évaluations, coefficients et moyenne pondérée sur 20.
-- Agenda : création et suppression d'événements, avec vues mensuelle, hebdomadaire et journalière.
-- Recherche globale dans les notes, jeux, évaluations et événements.
-- Apparence : thème clair/sombre, six couleurs d'accent et densité d'affichage.
-- Sauvegarde et restauration des données et de la disposition du tableau de bord au format JSON.
+- Tableau de bord personnalisable : widgets déplaçables, masquables et réordonnables.
+- Notes personnelles, bibliothèque de jeux, musique locale, carnet scolaire et agenda.
+- Recherche globale, thèmes et couleurs personnalisables.
+- Export et restauration JSON.
+- Interface responsive et navigation mobile en barre inférieure.
+- Manifeste PWA, icône, service worker et cache hors connexion du shell.
 
-## Avant de commencer à remplir tes données
+## Données, confidentialité et synchronisation
 
-- Les notes, jeux, événements, évaluations et préférences sont conservés dans le navigateur de cet ordinateur.
-- Utilise régulièrement l'export JSON depuis **Paramètres** pour conserver une copie de tes données.
-- Les fichiers audio sont lus localement et doivent être réimportés après actualisation ou fermeture de la session ; ils ne sont pas inclus dans la sauvegarde JSON.
-- Cette version de test ne possède pas encore de compte utilisateur, de synchronisation entre appareils, d'API serveur ni de base de données.
-- Le dépôt GitHub est public pour le moment : n'y ajoute aucun renseignement personnel ou fichier privé.
+- Les notes, jeux, événements, évaluations et préférences restent stockés dans le navigateur de chaque appareil.
+- Les données existantes ne sont pas déplacées ni effacées par l'activation PWA.
+- La PWA seule ne synchronise pas les appareils : chaque navigateur conserve son propre stockage local.
+- Les fichiers audio importés restent locaux et doivent être réimportés après rechargement ; ils ne sont pas inclus dans la sauvegarde JSON.
+- La synchronisation multi-appareils nécessitera une API serveur, une base de données, une authentification sécurisée et une migration/import contrôlée des données locales.
+- Le dépôt GitHub est public pour le moment : n'y ajoute aucun renseignement personnel ou fichier privé. Il faudra sécuriser l'accès avant d'y connecter des données personnelles.
 
 ## Architecture et technologies
 
-React, TypeScript, Vite et CSS natif. Le workflow GitHub Actions exécute une compilation TypeScript et Vite sur les changements de la branche dev.
+React, TypeScript, Vite et CSS natif. La PWA utilise un manifeste web et un service worker natif, sans dépendance supplémentaire. Le workflow GitHub Actions compile le projet sur les changements de la branche dev.
 
 ## Développement
 
