@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ChangeEvent, type ReactNode, type CSSProperties } from "react";
 import CalendarView from "./CalendarView";
+import CloudSyncPanel, { type CloudWorkspace } from "./CloudSyncPanel";
 import {
   Activity, Album, ArrowDownRight, ArrowUpRight, CalendarDays, Check,
   ChevronDown, Clock3, Command, Gamepad2, Headphones, LayoutDashboard,
@@ -79,6 +80,10 @@ export default function App() {
   const [eventDraft, setEventDraft] = useState({ title: "", date: today, time: "18:00", category: "Personnel" });
   const [gradeDraft, setGradeDraft] = useState({ subject: "", title: "", score: "15", maxScore: "20", coefficient: "1", date: today });
   const [noteSearch, setNoteSearch] = useState("");
+  const cloudData = useMemo<CloudWorkspace>(() => ({
+    notes, games, events, grades, dark, accent, compact, dashboardOrder, hiddenWidgets
+  }), [notes, games, events, grades, dark, accent, compact, dashboardOrder, hiddenWidgets]);
+
 
   const filteredNotes = useMemo(() => notes.filter(n => (n.title + n.body + n.tag).toLowerCase().includes(noteSearch.toLowerCase())), [notes, noteSearch]);
   const upcoming = [...events].sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time)).slice(0, 4);
@@ -222,6 +227,23 @@ export default function App() {
         {page === "agenda" && <CalendarView events={events} onDelete={id => setEvents(prev => prev.filter(event => event.id !== id))} onAdd={() => setShowEventForm(!showEventForm)} showForm={showEventForm} eventDraft={eventDraft} setEventDraft={setEventDraft} onSubmit={addEvent} />}
 
         {page === "settings" && <section className="settings-layout">
+          <CloudSyncPanel
+            data={cloudData}
+            onBackup={downloadBackup}
+            onApply={remote => {
+              setNotes(remote.notes as Note[]);
+              setGames(remote.games as Game[]);
+              setEvents(remote.events as EventItem[]);
+              setGrades(remote.grades as Grade[]);
+              setDark(remote.dark);
+              if (/^#[0-9a-f]{6}$/i.test(remote.accent)) setAccent(remote.accent);
+              setCompact(remote.compact);
+              const allowedWidgets: DashboardWidget[] = ["welcome", "stats", "notes", "agenda", "quick"];
+              setDashboardOrder(remote.dashboardOrder.filter((item): item is DashboardWidget => allowedWidgets.includes(item as DashboardWidget)));
+              setHiddenWidgets(remote.hiddenWidgets.filter((item): item is DashboardWidget => allowedWidgets.includes(item as DashboardWidget)));
+            }}
+          />
+
           <article className="panel settings-card"><div className="settings-card-heading"><div className="settings-icon"><SlidersHorizontal size={18}/></div><div><h2>Apparence</h2><p>Adapte les couleurs et la présentation à tes goûts.</p></div></div><div className="settings-group"><strong>Couleur principale</strong><div className="accent-options">{[{name:"Lavande",value:"#a58bfa"},{name:"Bleu",value:"#62a8f5"},{name:"Menthe",value:"#58c9a5"},{name:"Corail",value:"#f08b78"},{name:"Rose",value:"#e68bb8"},{name:"Ambre",value:"#e6ad58"}].map(c=><button key={c.value} className={accent===c.value?"accent-swatch selected":"accent-swatch"} style={{background:c.value}} onClick={()=>setAccent(c.value)} title={c.name} aria-label={c.name}/>)}</div></div>
           <div className="settings-group"><strong>Thème</strong><div className="settings-choice-row"><button className={!dark?"choice-btn selected":"choice-btn"} onClick={()=>setDark(false)}><Sun size={16}/> Clair</button><button className={dark?"choice-btn selected":"choice-btn"} onClick={()=>setDark(true)}><Moon size={16}/> Sombre</button></div></div>
           <div className="settings-group"><strong>Densité d’affichage</strong><div className="settings-choice-row"><button className={!compact?"choice-btn selected":"choice-btn"} onClick={()=>setCompact(false)}>Confortable</button><button className={compact?"choice-btn selected":"choice-btn"} onClick={()=>setCompact(true)}>Compacte</button></div><small>Le mode compact réduit légèrement les espacements.</small></div></article>
