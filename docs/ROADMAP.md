@@ -19,9 +19,11 @@
 - [ ] Paramètres de widgets et réorganisation du tableau de bord
 
 ## Itération 0.3 — modules avancés
-- [ ] Calendrier mensuel / hebdomadaire
+- [x] Calendrier mensuel / hebdomadaire / quotidien
 - [ ] Métadonnées et jaquettes de jeux via une API autorisée
 - [ ] Playlists et métadonnées musicales
 - [x] Recherche globale dans les notes, jeux, évaluations et événements
 - [x] Pipeline CI avec compilation TypeScript et Vite
 - [ ] Tests automatisés des modules
+
+- Vues calendrier : navigation par période, grille mensuelle, semaine et agenda journalier.
