@@ -231,6 +231,13 @@ export default function App() {
           <div className="settings-action"><div><strong>Importer une sauvegarde</strong><small>Remplace les données actuelles par celles d’un fichier JSON Mini-Web.</small></div><button className="outline-btn" onClick={()=>backupInputRef.current?.click()}><Upload size={15}/> Importer</button><input ref={backupInputRef} type="file" accept="application/json,.json" hidden onChange={restoreBackup}/></div>
           <div className="settings-action danger-zone"><div><strong>Réinitialiser les données</strong><small>Efface les notes, jeux, événements et évaluations enregistrés dans ce navigateur.</small></div><button className="outline-btn danger" onClick={resetWorkspace}><Trash2 size={15}/> Réinitialiser</button></div>
           <p className="settings-note"><Check size={14}/> Tes données restent stockées localement dans ce navigateur. L’export est recommandé avant tout changement d’appareil.</p></article>
+          <article className="panel settings-card">
+            <div className="settings-card-heading"><div className="settings-icon"><Command size={18}/></div><div><h2>Installer sur tes appareils</h2><p>Utilise Mon Mini-Web comme une application, sans passer par un magasin d'applications.</p></div></div>
+            <div className="settings-group"><strong>Ordinateur Windows / Mac</strong><small>Ouvre Mon Mini-Web dans Chrome ou Edge, puis utilise l'option « Installer Mon Mini-Web » dans le menu du navigateur ou l'icône d'installation près de la barre d'adresse.</small></div>
+            <div className="settings-group"><strong>Android</strong><small>Ouvre le lien dans Chrome, touche le menu ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</small></div>
+            <div className="settings-group"><strong>iPhone / iPad</strong><small>Ouvre le lien dans Safari, touche Partager puis « Sur l'écran d'accueil ».</small></div>
+            <p className="settings-note"><Check size={14}/> L'installation sera proposée lorsque la version en ligne sera publiée en HTTPS. Cette étape ne synchronise pas encore tes données entre appareils.</p>
+          </article>
         </section>}
 
         <footer className="footer"><span>MON MINI-WEB <b>·</b> FAIT POUR TON QUOTIDIEN</span><span>Données enregistrées sur cet appareil <span className="saved-dot"/></span></footer>
