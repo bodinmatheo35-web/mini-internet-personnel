@@ -1,5 +1,6 @@
 -- Private per-user workspace storage.
--- Apply this migration in the Supabase SQL editor or with the Supabase CLI.
+-- RLS is the authorization boundary: each signed-in user can access only
+-- the row whose user_id matches auth.uid(). No SECURITY DEFINER is used.
 
 create table if not exists public.user_workspaces (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -17,16 +18,31 @@ create policy "Users can read their own workspace"
   to authenticated
   using ((select auth.uid()) = user_id);
 
--- No direct INSERT/UPDATE/DELETE policies are provided. Writes go through the
--- version-checked RPC below, which still runs as the authenticated user.
+drop policy if exists "Users can insert their own workspace" on public.user_workspaces;
+create policy "Users can insert their own workspace"
+  on public.user_workspaces for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
 
+drop policy if exists "Users can update their own workspace" on public.user_workspaces;
+create policy "Users can update their own workspace"
+  on public.user_workspaces for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+grant select, insert, update on table public.user_workspaces to authenticated;
+revoke all on table public.user_workspaces from anon;
+
+-- Optimistic versioned write. SECURITY INVOKER keeps RLS active for every
+-- read/insert/update performed by this RPC.
 create or replace function public.save_my_workspace(
   p_data jsonb,
   p_expected_version bigint
 )
 returns jsonb
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
@@ -85,8 +101,5 @@ begin
 end;
 $$;
 
-revoke all on function public.save_my_workspace(jsonb, bigint) from public;
+revoke all on function public.save_my_workspace(jsonb, bigint) from public, anon, authenticated;
 grant execute on function public.save_my_workspace(jsonb, bigint) to authenticated;
-
-revoke all on table public.user_workspaces from anon, authenticated;
-grant select on table public.user_workspaces to authenticated;
