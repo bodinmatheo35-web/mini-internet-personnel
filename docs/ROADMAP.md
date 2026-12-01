@@ -16,7 +16,7 @@
 - [ ] Synchronisation entre appareils
 - [x] Export et import des données (JSON)
 - [x] Paramètres de base : thème, couleur d'accent et densité d'affichage
-- [ ] Paramètres de widgets et réorganisation du tableau de bord
+- [x] Paramètres de widgets : affichage, masquage et réorganisation du tableau de bord
 
 ## Itération 0.3 — modules avancés
 - [x] Calendrier mensuel / hebdomadaire / quotidien
@@ -27,3 +27,4 @@
 - [ ] Tests automatisés des modules
 
 - Vues calendrier : navigation par période, grille mensuelle, semaine et agenda journalier.
+- Tableau de bord : widgets déplaçables par glisser-déposer, ordre réglable et visibilité personnalisable.
