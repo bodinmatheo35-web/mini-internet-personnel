@@ -18,7 +18,7 @@ Ouvrir ensuite l'adresse affichée par Vite (par défaut http://localhost:5173).
 - Bibliothèque de jeux : plateforme, statut et note personnelle.
 - Musique : import et lecture de fichiers audio locaux.
 - Carnet scolaire : évaluations, coefficients et moyenne pondérée sur 20.
-- Agenda : création et suppression d'événements.
+- Agenda : création et suppression d'événements, avec vues mensuelle, hebdomadaire et journalière.
 - Recherche globale dans les notes, jeux, évaluations et événements.
 - Apparence : thème clair/sombre, six couleurs d'accent et densité d'affichage.
 - Sauvegarde et restauration des données au format JSON.
