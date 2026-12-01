@@ -2,37 +2,34 @@
 
 ## État actuel
 
-Application monopage React + TypeScript servie par Vite. Les modules utilisent le stockage local du navigateur. Une couche PWA native (manifest + service worker) permet l'installation depuis un navigateur compatible et met en cache le shell de l'application.
+Application monopage React + TypeScript servie par Vite, installable comme PWA. Les modules conservent leurs données dans le stockage local du navigateur. La synchronisation optionnelle utilise Supabase Auth et PostgreSQL.
 
 ## Organisation
 
 - `src/main.tsx` : point d'entrée React et enregistrement du service worker en production.
 - `src/App.tsx` : navigation, tableau de bord et modules.
-- `src/styles.css` : thèmes, composants et adaptation mobile.
-- `public/manifest.webmanifest` : identité et paramètres d'installation PWA.
-- `public/sw.js` : cache du shell et stratégie de repli hors connexion.
-- `public/offline.html` : page de repli si l'application n'a pas encore été mise en cache.
-- `docs/ROADMAP.md` : étapes prévues.
+- `src/CloudSyncPanel.tsx` : connexion GitHub et migration/synchronisation de l'espace.
+- `src/lib/supabase.ts` : client Supabase configuré par variables d'environnement.
+- `public/manifest.webmanifest` et `public/sw.js` : installation PWA et cache hors connexion.
+- `supabase/migrations/` : schéma PostgreSQL, RLS et RPC de sauvegarde.
+- `docs/SUPABASE_SETUP.md` : procédure de configuration du projet et OAuth.
 
-## Installation PC et mobile
+## Authentification et sécurité
 
-La PWA doit être servie en HTTPS (ou depuis localhost en développement). Chrome/Edge proposent l'installation sur ordinateur et Android. Sur iOS/iPadOS, l'ajout à l'écran d'accueil se fait depuis le menu Partager de Safari. Le service worker est enregistré uniquement sur la version de production.
+GitHub OAuth est géré par Supabase Auth. Le navigateur n'utilise que l'URL et la clé publishable/anon du projet. Le secret OAuth et toute clé service-role restent côté Supabase et ne doivent jamais être ajoutés au dépôt.
 
-Le cache hors connexion couvre le shell et les ressources statiques déjà visitées. Il ne rend pas les données locales synchronisées et ne garantit pas la disponibilité de ressources jamais téléchargées.
+La table `user_workspaces` utilise une clé étrangère vers `auth.users`, RLS activée et une politique de lecture limitée à `auth.uid()`. Les écritures passent par `save_my_workspace`, une fonction SECURITY DEFINER avec `search_path` fixé, vérification de l'identité authentifiée, validation du JSON, limite de taille et contrôle de version. Aucun droit d'écriture direct n'est accordé au rôle client.
 
-## Données locales et préservation
+## Synchronisation et conflits
 
-Les notes, jeux, événements, évaluations et préférences sont stockés dans `localStorage`. L'activation PWA conserve ce stockage pour la même origine. Les fichiers audio utilisent des URL temporaires et doivent être réimportés après rechargement.
+L'application ne pousse aucune donnée avant que l'utilisateur ait explicitement choisi d'initialiser le cloud ou de remplacer une copie existante. Lorsqu'une copie cloud existe, l'utilisateur peut la charger après téléchargement d'une sauvegarde locale, ou remplacer la copie cloud après confirmation.
 
-Avant une future migration serveur, l'application devra exporter les données locales, les faire valider par le serveur, présenter un aperçu et ne supprimer aucune donnée locale sans confirmation.
+Les sauvegardes utilisent un numéro de version. Si un autre appareil a modifié la ligne depuis la dernière lecture, la RPC renvoie la version actuelle sans l'écraser. L'application suspend alors la synchronisation et demande à l'utilisateur de choisir la copie à conserver.
 
-## Architecture cible pour la synchronisation
+La synchronisation actuelle porte sur l'espace complet (JSONB), avec une limite de 1 Mo et sans fusion automatique. Les fichiers audio temporaires ne sont pas synchronisés.
 
-- Front-end PWA React : interface et cache local.
-- API serveur HTTPS : authentification, validation et autorisation par utilisateur.
-- PostgreSQL : stockage central des notes, jeux, événements, évaluations et paramètres.
-- Sessions sécurisées via cookies `HttpOnly`, `Secure`, `SameSite` ; aucun secret OAuth dans le navigateur.
-- Synchronisation avec identifiants stables, horodatages/version, suppression logique et détection de conflits.
-- Sauvegardes régulières et restauration testée.
+## Configuration et hébergement
 
-La synchronisation ne sera activée qu'après la mise en place de l'API, des contrôles d'accès, des sauvegardes et du parcours de migration.
+Variables front-end nécessaires : `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`. Elles peuvent être publiques si RLS est correctement configurée. Ne jamais intégrer de clé service-role ni de secret OAuth au front-end.
+
+La PWA et le callback OAuth nécessitent une URL HTTPS stable en production. Voir `docs/SUPABASE_SETUP.md`.
